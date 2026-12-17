@@ -1,52 +1,78 @@
 #include <iostream>
 
-#include "Conta.hpp"
+#include "Restaurante.hpp"
 
 int main() {
-    Conta conta(1, 10);
+    Restaurante restaurante;
 
-    conta.adicionarItem(ItemConta("Refrigerante", 500));
-    conta.adicionarItem(ItemConta("Agua", 300));
-    conta.adicionarItem(ItemConta("Suco", 700));
+    std::cout << "Cadastro de mesas:" << std::endl;
 
-    std::cout << "Itens ordenados:" << std::endl;
+    restaurante.cadastrarMesa("M10");
+    restaurante.cadastrarMesa("M20");
+    restaurante.cadastrarMesa("M30");
 
-    std::vector<ItemConta> itens = conta.getItensOrdenados();
-
-    for (std::vector<ItemConta>::const_iterator it = itens.begin();
-         it != itens.end(); ++it) {
-
-        std::cout << it->getNome() << std::endl;
-    }
-
-    std::cout << "\nTotal: "
-              << conta.calcularTotal()
-              << " centavos" << std::endl;
-
-    conta.fecharConta();
-
-    std::cout << "\nConta aberta? "
-              << (conta.estaAberta() ? "Sim" : "Nao")
+    // Tentativas de cadastro invalido
+    std::cout << "Nome repetido: "
+              << restaurante.cadastrarMesa("M10")
               << std::endl;
 
-    if (conta.adicionarItem(ItemConta("Agua", 300))) {
-        std::cout << "Item adicionado." << std::endl;
-    } else {
-        std::cout << "Nao foi possivel adicionar: conta fechada."
+    std::cout << "Nome vazio: "
+              << restaurante.cadastrarMesa("")
+              << std::endl;
+
+    std::cout << "\nMesas cadastradas:" << std::endl;
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    for (std::size_t i = 0; i < mesas.size(); i++) {
+        std::cout << "ID: " << mesas[i].getId()
+                  << " - Nome: " << mesas[i].getNome()
                   << std::endl;
     }
 
-    if (conta.removerItem("Agua")) {
-        std::cout << "Item removido." << std::endl;
-    } else {
-        std::cout << "Nao foi possivel remover: conta fechada."
-                  << std::endl;
+    // Alteracao de nome
+    std::cout << "\nAlterar nome da mesa 1: "
+              << restaurante.alterarNomeMesa(1, "M15")
+              << std::endl;
+
+    // Tentativa de usar nome existente
+    std::cout << "Usar nome existente: "
+              << restaurante.alterarNomeMesa(1, "M20")
+              << std::endl;
+
+    // Trocar primeira e ultima posicoes
+    restaurante.trocarPosicoesMesas(0, 2);
+
+    std::cout << "\nDepois da troca de posicoes:" << std::endl;
+
+    const std::vector<Mesa>& mesasAtualizadas =
+        restaurante.getMesas();
+
+    for (std::size_t i = 0; i < mesasAtualizadas.size(); i++) {
+        std::cout << mesasAtualizadas[i].getNome() << std::endl;
     }
 
-    Conta contaVazia(2, 20);
+    // Excluir mesa
+    std::cout << "\nExcluir mesa de ID 2: "
+              << restaurante.excluirMesa(2)
+              << std::endl;
 
-    std::cout << "\nFechando conta vazia: "
-              << (contaVazia.fecharConta() ? "Sucesso" : "Falha")
+    std::cout << "Excluir mesa inexistente: "
+              << restaurante.excluirMesa(99)
+              << std::endl;
+
+    // Verificar se o ID foi reutilizado
+    restaurante.cadastrarMesa("M40");
+
+    std::cout << "\nUltima mesa cadastrada:" << std::endl;
+
+    const std::vector<Mesa>& mesasFinais =
+        restaurante.getMesas();
+
+    const Mesa& ultimaMesa = mesasFinais.back();
+
+    std::cout << "ID: " << ultimaMesa.getId()
+              << " - Nome: " << ultimaMesa.getNome()
               << std::endl;
 
     return 0;

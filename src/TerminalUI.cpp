@@ -1,4 +1,7 @@
 #include "TerminalUI.hpp"
+#include "ProdutoRepository.hpp"
+
+#include <iomanip>
 #include <fstream>
 #include <iostream>
 #include <cctype>
@@ -299,6 +302,199 @@ else if (comando == "ordenarmesas") {
 
     std::cout << "posicoes das mesas alteradas\n";
 }
+
+else if (comando == "registrarproduto") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::stringstream conversor(argumentos[2]);
+    int preco;
+    char extra;
+
+    if (!(conversor >> preco) ||
+        (conversor >> extra) ||
+        preco <= 0) {
+        std::cout << "Erro: preco invalido\n";
+        return;
+    }
+
+    if (!restaurante.cadastrarProduto(argumentos[1], preco)) {
+        std::cout << "Erro: nao foi possivel cadastrar o produto\n";
+        return;
+    }
+
+    ProdutoRepository repositorio;
+    std::vector<Produto> produtos = restaurante.getProdutos();
+
+    if (!repositorio.salvar(produtos, "dados/produtos.txt")) {
+        std::cout << "Erro: nao foi possivel salvar os produtos\n";
+        return;
+    }
+
+    std::cout << "produto \"" << argumentos[1]
+              << "\" criado\n";
+}
+
+else if (comando == "listarprodutos") {
+    if (argumentos.size() != 1) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    for (std::size_t i = 0; i < produtos.size(); i++) {
+        int preco = produtos[i].getPreco();
+
+        std::cout << i + 1 << ": "
+                  << produtos[i].getNome()
+                  << " - R$ "
+                  << preco / 100
+                  << ","
+                  << std::setw(2)
+                  << std::setfill('0')
+                  << preco % 100
+                  << std::setfill(' ')
+                  << "\n";
+    }
+}
+
+else if (comando == "alterarproduto") {
+    if (argumentos.size() != 4) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    std::stringstream conversor(argumentos[3]);
+    int preco;
+    char extra;
+
+    if (!(conversor >> preco) ||
+        (conversor >> extra) ||
+        preco <= 0) {
+        std::cout << "Erro: preco invalido\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    if (indice >= produtos.size()) {
+        std::cout << "Erro: produto nao existe\n";
+        return;
+    }
+
+    int idProduto = produtos[indice].getId();
+
+    if (!restaurante.alterarProduto(
+            idProduto, argumentos[2], preco)) {
+        std::cout << "Erro: nao foi possivel alterar o produto\n";
+        return;
+    }
+
+    ProdutoRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getProdutos(), "dados/produtos.txt")) {
+        std::cout << "Erro: nao foi possivel salvar os produtos\n";
+        return;
+    }
+
+    std::cout << "produto alterado\n";
+}
+
+
+else if (comando == "deletarproduto") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    if (indice >= produtos.size()) {
+        std::cout << "Erro: produto nao existe\n";
+        return;
+    }
+
+    int idProduto = produtos[indice].getId();
+
+    if (!restaurante.excluirProduto(idProduto)) {
+        std::cout << "Erro: nao foi possivel excluir o produto\n";
+        return;
+    }
+
+    ProdutoRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getProdutos(), "dados/produtos.txt")) {
+        std::cout << "Erro: nao foi possivel salvar os produtos\n";
+        return;
+    }
+
+    std::cout << "produto deletado\n";
+}
+
+
+else if (comando == "ordenarprodutos") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t primeiraPosicao;
+    std::size_t segundaPosicao;
+
+    if (!converterIndice(argumentos[1], primeiraPosicao) ||
+        !converterIndice(argumentos[2], segundaPosicao)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    if (primeiraPosicao >= produtos.size() ||
+        segundaPosicao >= produtos.size()) {
+        std::cout << "Erro: produto nao existe\n";
+        return;
+    }
+
+    if (!restaurante.trocarPosicoesProdutos(
+            primeiraPosicao, segundaPosicao)) {
+        std::cout << "Erro: nao foi possivel ordenar os produtos\n";
+        return;
+    }
+
+    ProdutoRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getProdutos(), "dados/produtos.txt")) {
+        std::cout << "Erro: nao foi possivel salvar os produtos\n";
+        return;
+    }
+
+    std::cout << "posicoes dos produtos alteradas\n";
+}
+
     else {
         std::cout << "Erro: comando desconhecido\n";
     }

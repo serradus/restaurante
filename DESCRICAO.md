@@ -128,7 +128,6 @@ $listarmesas<br>
 1: M10 livre<br>
 2: M11 livre<br>
 $registrarproduto "água 500ml" 499<br>
-$água 500ml<br>
 produto "água 500ml - R$4.99" criado<br>
 $listarprodutos<br>
 1: água 500ml - R$4.99<br>

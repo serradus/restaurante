@@ -1,0 +1,31 @@
+registrarmesa "Mesa 1"
+registrarmesa "Mesa 2"
+registrarmesa "Mesa 3"
+listarmesas
+
+registrarproduto "Agua 500ml" 499
+registrarproduto "Refrigerante" 650
+registrarproduto "Hamburguer" 2500
+registrarproduto "Batata Frita" 1200
+listarprodutos
+
+abrirconta 1
+abrirconta 2
+
+adicionarproduto 1 1
+adicionarproduto 3 1
+adicionarproduto 4 1
+adicionarproduto 1 1
+
+verconta 1
+
+removerproduto 1 1
+verconta 1
+
+adicionarproduto 2 2
+adicionarproduto 3 2
+verconta 2
+
+fecharconta 1
+fecharconta 2
+listarmesas

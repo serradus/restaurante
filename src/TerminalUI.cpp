@@ -495,6 +495,341 @@ else if (comando == "ordenarprodutos") {
     std::cout << "posicoes dos produtos alteradas\n";
 }
 
+else if (comando == "abrirconta") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indice >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idMesa = mesas[indice].getId();
+    std::string nomeMesa = mesas[indice].getNome();
+
+    int idConta = restaurante.abrirConta(idMesa);
+
+    if (idConta == -1) {
+        std::cout << "Erro: nao foi possivel abrir a conta\n";
+        return;
+    }
+
+    std::cout << "conta da mesa " << nomeMesa
+              << " aberta\n";
+}
+
+else if (comando == "fecharconta") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indice >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idMesa = mesas[indice].getId();
+    std::string nomeMesa = mesas[indice].getNome();
+
+    const std::vector<Conta>& contas = restaurante.getContas();
+
+    int idConta = -1;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesa) {
+            idConta = it->getId();
+            break;
+        }
+    }
+
+    if (idConta == -1) {
+        std::cout << "Erro: mesa nao possui conta aberta\n";
+        return;
+    }
+
+    if (!restaurante.fecharConta(idConta)) {
+        std::cout << "Erro: nao foi possivel fechar a conta\n";
+        return;
+    }
+
+    std::cout << "conta da mesa " << nomeMesa
+              << " fechada\n";
+}
+
+else if (comando == "adicionarproduto") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indiceProduto;
+    std::size_t indiceMesa;
+
+    if (!converterIndice(argumentos[1], indiceProduto) ||
+        !converterIndice(argumentos[2], indiceMesa)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    const std::vector<Mesa>& mesas =
+        restaurante.getMesas();
+
+    if (indiceProduto >= produtos.size()) {
+        std::cout << "Erro: produto nao existe\n";
+        return;
+    }
+
+    if (indiceMesa >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idProduto = produtos[indiceProduto].getId();
+    int idMesa = mesas[indiceMesa].getId();
+
+    const std::vector<Conta>& contas =
+        restaurante.getContas();
+
+    int idConta = -1;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesa) {
+            idConta = it->getId();
+            break;
+        }
+    }
+
+    if (idConta == -1) {
+        std::cout << "Erro: mesa nao possui conta aberta\n";
+        return;
+    }
+
+    if (!restaurante.adicionarProdutoNaConta(
+            idConta, idProduto)) {
+        std::cout << "Erro: nao foi possivel adicionar o produto\n";
+        return;
+    }
+
+    std::cout << "produto \"" << produtos[indiceProduto].getNome()
+              << "\" adicionado a conta\n";
+}
+
+else if (comando == "removerproduto") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indiceProduto;
+    std::size_t indiceMesa;
+
+    if (!converterIndice(argumentos[1], indiceProduto) ||
+        !converterIndice(argumentos[2], indiceMesa)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Produto> produtos =
+        restaurante.getProdutos();
+
+    const std::vector<Mesa>& mesas =
+        restaurante.getMesas();
+
+    if (indiceProduto >= produtos.size()) {
+        std::cout << "Erro: produto nao existe\n";
+        return;
+    }
+
+    if (indiceMesa >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+ //   int idProduto = produtos[indiceProduto].getId();
+    int idMesa = mesas[indiceMesa].getId();
+
+    const std::vector<Conta>& contas =
+        restaurante.getContas();
+
+    int idConta = -1;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesa) {
+            idConta = it->getId();
+            break;
+        }
+    }
+
+    if (idConta == -1) {
+        std::cout << "Erro: mesa nao possui conta aberta\n";
+        return;
+    }
+
+    if (!restaurante.removerProdutoDaConta(
+            idConta, produtos[indiceProduto].getNome())) {
+        std::cout << "Erro: produto nao encontrado na conta\n";
+        return;
+    }
+
+    std::cout << "produto \""
+              << produtos[indiceProduto].getNome()
+              << "\" removido da conta\n";
+}
+
+else if (comando == "mudarmesas") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indiceOrigem;
+    std::size_t indiceDestino;
+
+    if (!converterIndice(argumentos[1], indiceOrigem) ||
+        !converterIndice(argumentos[2], indiceDestino)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indiceOrigem >= mesas.size()) {
+        std::cout << "Erro: mesa de origem nao existe\n";
+        return;
+    }
+
+    if (indiceDestino >= mesas.size()) {
+        std::cout << "Erro: mesa de destino nao existe\n";
+        return;
+    }
+
+    int idMesaOrigem = mesas[indiceOrigem].getId();
+    int idMesaDestino = mesas[indiceDestino].getId();
+
+    if (idMesaOrigem == idMesaDestino) {
+        std::cout << "Erro: as mesas devem ser diferentes\n";
+        return;
+    }
+
+    const std::string nomeOrigem = mesas[indiceOrigem].getNome();
+    const std::string nomeDestino = mesas[indiceDestino].getNome();
+
+    const std::vector<Conta>& contas = restaurante.getContas();
+
+    int idConta = -1;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesaOrigem) {
+            idConta = it->getId();
+            break;
+        }
+    }
+
+    if (idConta == -1) {
+        std::cout << "Erro: mesa de origem nao possui conta aberta\n";
+        return;
+    }
+
+    if (!restaurante.transferirConta(idConta, idMesaDestino)) {
+        std::cout << "Erro: nao foi possivel transferir a conta\n";
+        return;
+    }
+
+    std::cout << "conta da mesa " << nomeOrigem
+              << " movida para " << nomeDestino << "\n";
+}
+
+else if (comando == "verconta") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indiceMesa;
+
+    if (!converterIndice(argumentos[1], indiceMesa)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indiceMesa >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idMesa = mesas[indiceMesa].getId();
+
+    const std::vector<Conta>& contas = restaurante.getContas();
+
+    const Conta* contaEncontrada = 0;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesa) {
+            contaEncontrada = &(*it);
+            break;
+        }
+    }
+
+    if (contaEncontrada == 0) {
+        std::cout << "Erro: mesa nao possui conta aberta\n";
+        return;
+    }
+
+    std::vector<ItemConta> itens =
+        contaEncontrada->getItensOrdenados();
+
+    for (std::size_t i = 0; i < itens.size(); i++) {
+        std::cout << itens[i].getNome() << "\n";
+    }
+
+    int total = contaEncontrada->calcularTotal();
+
+    std::cout << "valor total: R$"
+              << total / 100
+              << "."
+              << std::setw(2)
+              << std::setfill('0')
+              << total % 100
+              << std::setfill(' ')
+              << "\n";
+}
+
     else {
         std::cout << "Erro: comando desconhecido\n";
     }

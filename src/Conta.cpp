@@ -1,8 +1,11 @@
 #include "Conta.hpp"
 
+#include <algorithm>
+
 Conta::Conta(int id, int idMesa) {
     this->id = id;
     this->idMesa = idMesa;
+    this->aberta = true;
 }
 
 int Conta::getId() const {
@@ -13,11 +16,20 @@ int Conta::getIdMesa() const {
     return idMesa;
 }
 
-void Conta::adicionarItem(const ItemConta& item) {
+bool Conta::adicionarItem(const ItemConta& item) {
+    if (!aberta) {
+        return false;
+    }
+
     itens.push_back(item);
+    return true;
 }
 
 bool Conta::removerItem(const std::string& nome) {
+    if (!aberta) {
+        return false;
+    }
+
     for (std::vector<ItemConta>::iterator it = itens.begin();
          it != itens.end(); ++it) {
 
@@ -44,5 +56,26 @@ int Conta::calcularTotal() const {
 
 const std::vector<ItemConta>& Conta::getItens() const {
     return itens;
+}
+
+std::vector<ItemConta> Conta::getItensOrdenados() const {
+    std::vector<ItemConta> itensOrdenados = itens;
+
+    std::sort(itensOrdenados.begin(), itensOrdenados.end());
+
+    return itensOrdenados;
+}
+
+bool Conta::estaAberta() const {
+    return aberta;
+}
+
+bool Conta::fecharConta() {
+    if (!aberta) {
+        return false;
+    }
+
+    aberta = false;
+    return true;
 }
 

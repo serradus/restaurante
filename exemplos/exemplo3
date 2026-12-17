@@ -1,0 +1,42 @@
+registrarmesa "Mesa A"
+registrarmesa "Mesa B"
+registrarmesa "Mesa C"
+
+registrarproduto "Cafe" 500
+registrarproduto "Agua" 400
+registrarproduto "Bolo" 850
+
+abrirconta 1
+
+adicionarproduto 1 1
+adicionarproduto 1 1
+adicionarproduto 1 1
+adicionarproduto 2 1
+
+verconta 1
+
+removerproduto 1 1
+removerproduto 1 1
+
+verconta 1
+
+alterarproduto 2 "Agua Mineral" 600
+deletarproduto 3
+
+verconta 1
+
+abrirconta 1
+abrirconta 2
+
+mudarmesas 1 2
+
+verconta 2
+
+fecharconta 2
+abrirconta 2
+verconta 2
+
+fecharconta 2
+
+listarmesas
+listarprodutos

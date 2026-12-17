@@ -223,6 +223,82 @@ else if (comando == "alterarmesa") {
     std::cout << "mesa alterada\n";
    }
 
+else if (comando == "deletarmesa") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indice >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idMesa = mesas[indice].getId();
+
+    if (!restaurante.excluirMesa(idMesa)) {
+        std::cout << "Erro: nao foi possivel excluir a mesa\n";
+        return;
+    }
+
+    MesaRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getMesas(), "dados/mesas.txt")) {
+        std::cout << "Erro: nao foi possivel salvar as mesas\n";
+        return;
+    }
+
+    std::cout << "mesa deletada\n";
+}
+else if (comando == "ordenarmesas") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t primeiraPosicao;
+    std::size_t segundaPosicao;
+
+    if (!converterIndice(argumentos[1], primeiraPosicao) ||
+        !converterIndice(argumentos[2], segundaPosicao)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (primeiraPosicao >= mesas.size() ||
+        segundaPosicao >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    if (!restaurante.trocarPosicoesMesas(
+            primeiraPosicao, segundaPosicao)) {
+        std::cout << "Erro: nao foi possivel ordenar as mesas\n";
+        return;
+    }
+
+    MesaRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getMesas(), "dados/mesas.txt")) {
+        std::cout << "Erro: nao foi possivel salvar as mesas\n";
+        return;
+    }
+
+    std::cout << "posicoes das mesas alteradas\n";
+}
     else {
         std::cout << "Erro: comando desconhecido\n";
     }

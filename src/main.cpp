@@ -1,16 +1,27 @@
 #include <iostream>
-#include "Mesa.hpp"
+#include <vector>
+#include <algorithm>
+#include <cstddef>
+
+#include "ItemConta.hpp"
 
 int main() {
-    Mesa mesa(1, "M10");
+    std::vector<ItemConta> itens;
 
-    std::cout << "ID: " << mesa.getId() << std::endl;
-    std::cout << "Nome: " << mesa.getNome() << std::endl;
+    itens.push_back(ItemConta("Refrigerante", 500));
+    itens.push_back(ItemConta("Agua", 300));
+    itens.push_back(ItemConta("Suco", 700));
+    itens.push_back(ItemConta("Agua", 300));
 
-    mesa.alterarNome("M20");
+    std::sort(itens.begin(), itens.end());
 
-    std::cout << "Novo nome: " << mesa.getNome() << std::endl;
+    for (std::size_t i = 0; i < itens.size(); i++) {
+        std::cout << itens[i].getNome()
+                  << " - "
+                  << itens[i].getPreco()
+                  << " centavos"
+                  << std::endl;
+    }
 
     return 0;
 }
-

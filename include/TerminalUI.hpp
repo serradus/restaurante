@@ -5,6 +5,8 @@
 #include <vector>
 
 #include "Restaurante.hpp"
+#include "MesaRepository.hpp"
+#include "ProdutoRepository.hpp"
 
 class TerminalUI {
 private:

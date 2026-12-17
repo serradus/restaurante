@@ -1,10 +1,43 @@
 #include "TerminalUI.hpp"
-
+#include <fstream>
 #include <iostream>
 #include <cctype>
 
 TerminalUI::TerminalUI(Restaurante& restaurante)
     : restaurante(restaurante) {
+
+    MesaRepository repositorioMesas;
+    ProdutoRepository repositorioProdutos;
+
+    std::vector<Mesa> mesas;
+    std::vector<Produto> produtos;
+
+    std::ifstream arquivoMesas("dados/mesas.txt");
+
+    if (arquivoMesas.good()) {
+        if (repositorioMesas.carregar(mesas, "dados/mesas.txt")) {
+            restaurante.restaurarMesas(mesas);
+        }
+        else {
+            std::cout << "Erro ao carregar as mesas\n";
+        }
+    }
+
+    std::ifstream arquivoProdutos("dados/produtos.txt");
+
+    if (arquivoProdutos.good()) {
+        if (repositorioProdutos.carregar(
+                produtos, "dados/produtos.txt")) {
+            restaurante.restaurarProdutos(produtos);
+        }
+        else {
+            std::cout << "Erro ao carregar os produtos\n";
+        }
+    }
+
+    if (!restaurante.carregarContas()) {
+        std::cout << "Aviso: nao foi possivel carregar o historico\n";
+    }
 }
 
 void TerminalUI::executar() {
@@ -78,21 +111,28 @@ void TerminalUI::processarLinha(const std::string& linha) {
     const std::string& comando = argumentos[0];
 
     // Comando registrarmesa
-    if (comando == "registrarmesa") {
-        if (argumentos.size() != 2) {
-            std::cout << "Erro: quantidade de argumentos invalida\n";
-            return;
-        }
+if (comando == "registrarmesa") {
+    if (argumentos.size() != 2) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
 
-        if (restaurante.cadastrarMesa(argumentos[1])) {
+    if (restaurante.cadastrarMesa(argumentos[1])) {
+        MesaRepository repositorio;
+        std::vector<Mesa> mesas = restaurante.getMesas();
+
+        if (repositorio.salvar(mesas, "dados/mesas.txt")) {
             std::cout << "mesa \"" << argumentos[1]
                       << "\" criada\n";
         }
         else {
-            std::cout << "Erro: nao foi possivel cadastrar a mesa\n";
+            std::cout << "Erro: nao foi possivel salvar as mesas\n";
         }
     }
-
+    else {
+        std::cout << "Erro: nao foi possivel cadastrar a mesa\n";
+    }
+}
     // Comando listarmesas
     else if (comando == "listarmesas") {
         if (argumentos.size() != 1) {

@@ -1,0 +1,130 @@
+#include "TerminalUI.hpp"
+
+#include <iostream>
+#include <cctype>
+
+TerminalUI::TerminalUI(Restaurante& restaurante)
+    : restaurante(restaurante) {
+}
+
+void TerminalUI::executar() {
+    std::string linha;
+
+    while (true) {
+        std::cout << "> ";
+
+        if (!std::getline(std::cin, linha)) {
+            break;
+        }
+
+        if (!linha.empty()) {
+            processarLinha(linha);
+        }
+    }
+}
+
+bool TerminalUI::separarArgumentos(
+    const std::string& linha,
+    std::vector<std::string>& argumentos) const {
+
+    argumentos.clear();
+
+    std::string atual;
+    bool dentroAspas = false;
+    bool argumentoIniciado = false;
+
+    for (std::size_t i = 0; i < linha.size(); i++) {
+        char caractere = linha[i];
+
+        if (caractere == '"') {
+            dentroAspas = !dentroAspas;
+            argumentoIniciado = true;
+        }
+        else if (std::isspace(
+                     static_cast<unsigned char>(caractere))
+                 && !dentroAspas) {
+
+            if (argumentoIniciado) {
+                argumentos.push_back(atual);
+                atual.clear();
+                argumentoIniciado = false;
+            }
+        }
+        else {
+            atual += caractere;
+            argumentoIniciado = true;
+        }
+    }
+
+    if (dentroAspas) {
+        return false;
+    }
+
+    if (argumentoIniciado) {
+        argumentos.push_back(atual);
+    }
+
+    return !argumentos.empty();
+}
+
+void TerminalUI::processarLinha(const std::string& linha) {
+    std::vector<std::string> argumentos;
+
+    if (!separarArgumentos(linha, argumentos)) {
+        std::cout << "Erro: argumentos invalidos\n";
+        return;
+    }
+
+    const std::string& comando = argumentos[0];
+
+    // Comando registrarmesa
+    if (comando == "registrarmesa") {
+        if (argumentos.size() != 2) {
+            std::cout << "Erro: quantidade de argumentos invalida\n";
+            return;
+        }
+
+        if (restaurante.cadastrarMesa(argumentos[1])) {
+            std::cout << "mesa \"" << argumentos[1]
+                      << "\" criada\n";
+        }
+        else {
+            std::cout << "Erro: nao foi possivel cadastrar a mesa\n";
+        }
+    }
+
+    // Comando listarmesas
+    else if (comando == "listarmesas") {
+        if (argumentos.size() != 1) {
+            std::cout << "Erro: quantidade de argumentos invalida\n";
+            return;
+        }
+
+        const std::vector<Mesa>& mesas = restaurante.getMesas();
+        const std::vector<Conta>& contas = restaurante.getContas();
+
+        for (std::size_t i = 0; i < mesas.size(); i++) {
+            bool ocupada = false;
+
+            for (std::vector<Conta>::const_iterator it = contas.begin();
+                 it != contas.end(); ++it) {
+
+                if (it->estaAberta() &&
+                    it->getIdMesa() == mesas[i].getId()) {
+
+                    ocupada = true;
+                    break;
+                }
+            }
+
+            std::cout << i + 1 << ": "
+                      << mesas[i].getNome() << " "
+                      << (ocupada ? "ocupada" : "livre")
+                      << "\n";
+        }
+    }
+
+    else {
+        std::cout << "Erro: comando desconhecido\n";
+    }
+}

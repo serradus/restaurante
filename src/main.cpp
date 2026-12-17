@@ -1,80 +1,78 @@
 #include <iostream>
+#include <vector>
 
 #include "Restaurante.hpp"
 
 int main() {
     Restaurante restaurante;
 
-    std::cout << "Cadastro de mesas:" << std::endl;
+    std::cout << "Cadastro de produtos:\n";
 
-    restaurante.cadastrarMesa("M10");
-    restaurante.cadastrarMesa("M20");
-    restaurante.cadastrarMesa("M30");
+    std::cout << restaurante.cadastrarProduto("Agua", 499) << "\n";
+    std::cout << restaurante.cadastrarProduto("Cafe", 350) << "\n";
+    std::cout << restaurante.cadastrarProduto("Suco", 600) << "\n";
 
-    // Tentativas de cadastro invalido
-    std::cout << "Nome repetido: "
-              << restaurante.cadastrarMesa("M10")
-              << std::endl;
+    // Tentativas inválidas
+    std::cout << "\nTentativas invalidas:\n";
+    std::cout << restaurante.cadastrarProduto("Agua", 700) << "\n";
+    std::cout << restaurante.cadastrarProduto("", 500) << "\n";
+    std::cout << restaurante.cadastrarProduto("Refrigerante", 0) << "\n";
 
-    std::cout << "Nome vazio: "
-              << restaurante.cadastrarMesa("")
-              << std::endl;
+    // Listagem
+    std::cout << "\nProdutos cadastrados:\n";
 
-    std::cout << "\nMesas cadastradas:" << std::endl;
+    std::vector<Produto> lista = restaurante.getProdutos();
 
-    const std::vector<Mesa>& mesas = restaurante.getMesas();
-
-    for (std::size_t i = 0; i < mesas.size(); i++) {
-        std::cout << "ID: " << mesas[i].getId()
-                  << " - Nome: " << mesas[i].getNome()
-                  << std::endl;
+    for (std::size_t i = 0; i < lista.size(); i++) {
+        std::cout << lista[i].getId() << ": "
+                  << lista[i].getNome() << " - "
+                  << lista[i].getPreco() << "\n";
     }
 
-    // Alteracao de nome
-    std::cout << "\nAlterar nome da mesa 1: "
-              << restaurante.alterarNomeMesa(1, "M15")
-              << std::endl;
+    // Busca pelo ID
+    std::cout << "\nBusca pelo ID 2:\n";
 
-    // Tentativa de usar nome existente
-    std::cout << "Usar nome existente: "
-              << restaurante.alterarNomeMesa(1, "M20")
-              << std::endl;
+    const Produto* produto = restaurante.buscarProdutoPorId(2);
 
-    // Trocar primeira e ultima posicoes
-    restaurante.trocarPosicoesMesas(0, 2);
-
-    std::cout << "\nDepois da troca de posicoes:" << std::endl;
-
-    const std::vector<Mesa>& mesasAtualizadas =
-        restaurante.getMesas();
-
-    for (std::size_t i = 0; i < mesasAtualizadas.size(); i++) {
-        std::cout << mesasAtualizadas[i].getNome() << std::endl;
+    if (produto != NULL) {
+        std::cout << produto->getNome() << "\n";
     }
 
-    // Excluir mesa
-    std::cout << "\nExcluir mesa de ID 2: "
-              << restaurante.excluirMesa(2)
-              << std::endl;
+    // Alteração
+    std::cout << "\nAlteracao:\n";
+    std::cout << restaurante.alterarProduto(1, "Agua", 550) << "\n";
+    std::cout << restaurante.alterarProduto(1, "Cafe", 550) << "\n";
 
-    std::cout << "Excluir mesa inexistente: "
-              << restaurante.excluirMesa(99)
-              << std::endl;
+    // Troca de posições
+    restaurante.trocarPosicoesProdutos(0, 2);
 
-    // Verificar se o ID foi reutilizado
-    restaurante.cadastrarMesa("M40");
+    // Exclusão
+    std::cout << "\nExclusao:\n";
+    std::cout << restaurante.excluirProduto(2) << "\n";
+    std::cout << restaurante.excluirProduto(99) << "\n";
 
-    std::cout << "\nUltima mesa cadastrada:" << std::endl;
+    // Listagem final
+    std::cout << "\nProdutos finais:\n";
 
-    const std::vector<Mesa>& mesasFinais =
-        restaurante.getMesas();
+    lista = restaurante.getProdutos();
 
-    const Mesa& ultimaMesa = mesasFinais.back();
+    for (std::size_t i = 0; i < lista.size(); i++) {
+        std::cout << lista[i].getId() << ": "
+                  << lista[i].getNome() << " - "
+                  << lista[i].getPreco() << "\n";
+    }
 
-    std::cout << "ID: " << ultimaMesa.getId()
-              << " - Nome: " << ultimaMesa.getNome()
-              << std::endl;
+    // Verifica se o ID excluído será reutilizado
+    restaurante.cadastrarProduto("Refrigerante", 700);
+
+    std::cout << "\nNovo produto:\n";
+
+    lista = restaurante.getProdutos();
+
+    for (std::size_t i = 0; i < lista.size(); i++) {
+        std::cout << lista[i].getId() << ": "
+                  << lista[i].getNome() << "\n";
+    }
 
     return 0;
 }
-

@@ -33,11 +33,11 @@ Comando "deletarmesa" que pede a posição da mesa que o usuario quer deletar e 
 Comando "listarmesas" que mostra a lista com todas as mesas dentro dela e diz quais estão livres e quais já tem contas associadas<br>
 Comando "registrarproduto" que cria um produto dentro de uma lista de produtos, pede o nome e o preço do produto e mostra "produto (nome) - (preço) criado"<br>
 Comando "alterarproduto" que muda o nome e preço do produto, pede apenas a posição do produto na lista e mostra "produto alterado"<br>
-Comando "deletarproduto" que remove um produto da lista de produto, pede apenas o nome do produto e mostra "produto deletado"<br>
+Comando "deletarproduto" que remove um produto da lista de produto, pede apenas a posição do produto na lista e mostra "produto deletado"<br>
 Comando "listarprodutos" que mostra a lista com todos os produtos e o preço de cada um.<br>
-Comando "abrirconta" que abre uma conta e pede uma mesa pra associar com a conta, mostra "conta da mesa (nome da mesa) aberta"<br>
+Comando "abrirconta" que abre uma conta e pede a posição de uma mesa pra associar com a conta, mostra "conta da mesa (nome da mesa) aberta"<br>
 Comando "fecharconta" que fecha uma conta, removendo da lista de contas abertas e pede a posição da mesa da conta, mostra "conta da mesa (nome da mesa) fechada"<br>
-Comando "adicionarproduto" que pede uma mesa com conta aberta e adiciona um produto a conta dessa mesa, mostra "(produto) adicionado à mesa (nome da mesa)".<br>
+Comando "adicionarproduto" que pede primeiro um produto e depois uma mesa com conta aberta, adicionando o produto a conta dessa mesa, mostra "(produto) adicionado à mesa (nome da mesa)".<br>
 Comando "removerproduto" que pede uma mesa com conta aberta e remove um produto da conta, mostra "Produto removido"<br>
 Comando "mudarmesas" que troca a conta de uma mesa, pede uma mesa com conta e uma mesa livre, mostra "conta da mesa (mesa anterior) movida para (mesa nova)"<br>
 Comando "verconta" que pede a posição de uma mesa e mostrar todos os produtos em orden alfabética e o valor total da conta associada a essa mesa<br>
@@ -79,8 +79,11 @@ Não se pode associar uma conta a uma mesa que não existe.<br>
 Uma conta já associada a uma mesa pode ser associada a outra mesa, nesse caso, a conta deixa de ser associada a mesa antiga e passa a ser associada a outra mesa.<br>
 Uma conta vazia pode ser fechada como qualquer outra conta.<br>
 Quando uma conta é fechada, a mesa associada a ela deve se tornar livre<br>
-Quando uma conta é fechada, ela deve ser salva em um arquivo dentro de uma pasta chamada "histórico".<br>
-Os nomes dos arquivos salvos na pasta "histórico" devem seguir um padrão com a data e um número crescente, exemplo: "04122026_7" seria a sétima conta fechada no dia 04/12/2026.<br>
+Quando uma conta é aberta, ela deve ser salva em um arquivo dentro de uma pasta chamada "histórico".<br>
+Os nomes dos arquivos salvos na pasta "histórico" devem seguir um padrão com a data e um número crescente, exemplo: "04122026_7" seria a sétima conta aberta no dia 04/12/2026.<br>
+O arquivo da conta é atualizado sempre que a conta é modificada.<br>
+Uma conta fechada não pode ser modificada.<br>
+Os argumentos de um comando sempre devem estar na mesma linha.<br>
 O comando "removerproduto" remove apenas uma únidade.<br>
 Nomes de produtos e mesas podem ter expaço se o nome for escrito entre aspas.<br>
 O preço dos produtos é guardado como um int, quando for mostrado, os dois últimos dígitos representam os decimais.<br>
@@ -91,11 +94,14 @@ O programa aceita apenas o nome exato dos comandos.<br>
 Letras maiusculas e minusculas são consideradas diferentes, então "Água" e "água" são produtos diferentes e "m10" e "M10" mesas diferentes.<br>
 Não é permitido alterar um nome para um nome já utilizado.<br>
 É possível remover o último produto de uma conta.<br>
-É permitido adicionar um produto cujo cadastro foi posteriormente excluído.<br>
+Não é permitido adicionar um produto cujo cadastro foi posteriormente excluído.<br>
 O valor total de uma conta é calculado a partir dos produtos presentes nela.<br>
 Contas não possuem nome, apenas mesas associadas.<br>
 Ao usar o comando "mudarmesas" a mesa de destino precisa estar livre e ser diferente da mesa antiga.<br>
-O conteúdo de uma conta não é alterado ao usar o comando "mudarmesas" e a transferencia pode acontecer se a conta estiver vazia.
+O conteúdo de uma conta não é alterado ao usar o comando "mudarmesas" e a transferencia pode acontecer se a conta estiver vazia.<br>
+Os índices começam em 1 na interface, convertendo para índices começando em 0 internamente.<br>
+O comando "verconta" deve ordenar os produtos alfabeticamente mesmo quando existem repetições.<br>
+
 
 ## Quando algo dá errado
 
@@ -130,7 +136,7 @@ $abrirconta 2<br>
 conta da mesa M11 aberta<br>
 $adicionarproduto 1 2<br>
 água 500ml - R$4.99 adicionado à mesa M11<br>
-$mudarmesa 2 1<br>
+$mudarmesas 2 1<br>
 conta da mesa M11 movida para M10<br>
 $verconta 1<br>
 água 500ml<br>

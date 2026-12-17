@@ -16,6 +16,10 @@ private:
         const std::string& linha,
         std::vector<std::string>& argumentos) const;
 
+    bool converterIndice(
+    const std::string& texto,
+    std::size_t& indice) const;
+
     void processarLinha(const std::string& linha);
 
 public:

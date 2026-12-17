@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include <cctype>
+#include <sstream>
 
 TerminalUI::TerminalUI(Restaurante& restaurante)
     : restaurante(restaurante) {
@@ -100,6 +101,26 @@ bool TerminalUI::separarArgumentos(
     return !argumentos.empty();
 }
 
+bool TerminalUI::converterIndice(
+    const std::string& texto,
+    std::size_t& indice) const {
+
+    std::stringstream conversor(texto);
+    unsigned long valor;
+    char extra;
+
+    if (!(conversor >> valor) || (conversor >> extra)) {
+        return false;
+    }
+
+    if (valor == 0) {
+        return false;
+    }
+
+    indice = static_cast<std::size_t>(valor - 1);
+    return true;
+}
+
 void TerminalUI::processarLinha(const std::string& linha) {
     std::vector<std::string> argumentos;
 
@@ -163,6 +184,44 @@ if (comando == "registrarmesa") {
                       << "\n";
         }
     }
+
+else if (comando == "alterarmesa") {
+    if (argumentos.size() != 3) {
+        std::cout << "Erro: quantidade de argumentos invalida\n";
+        return;
+    }
+
+    std::size_t indice;
+
+    if (!converterIndice(argumentos[1], indice)) {
+        std::cout << "Erro: posicao invalida\n";
+        return;
+    }
+
+    const std::vector<Mesa>& mesas = restaurante.getMesas();
+
+    if (indice >= mesas.size()) {
+        std::cout << "Erro: mesa nao existe\n";
+        return;
+    }
+
+    int idMesa = mesas[indice].getId();
+
+    if (!restaurante.alterarNomeMesa(idMesa, argumentos[2])) {
+        std::cout << "Erro: nao foi possivel alterar a mesa\n";
+        return;
+    }
+
+    MesaRepository repositorio;
+
+    if (!repositorio.salvar(
+            restaurante.getMesas(), "dados/mesas.txt")) {
+        std::cout << "Erro: nao foi possivel salvar as mesas\n";
+        return;
+    }
+
+    std::cout << "mesa alterada\n";
+   }
 
     else {
         std::cout << "Erro: comando desconhecido\n";

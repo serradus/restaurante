@@ -1,0 +1,39 @@
+registrarmesa "Varanda 1"
+registrarmesa "Varanda 2"
+registrarmesa "Salão 1"
+registrarmesa "Salão 2"
+
+registrarproduto "Pizza" 4500
+registrarproduto "Suco" 900
+registrarproduto "Sobremesa" 1500
+
+alterarmesa 1 "Varanda Principal"
+alterarmesa 3 "Salão Principal"
+
+ordenarmesas 1 4
+ordenarprodutos 1 3
+
+listarmesas
+listarprodutos
+
+abrirconta 1
+
+adicionarproduto 1 1
+adicionarproduto 2 1
+adicionarproduto 3 1
+
+verconta 1
+
+mudarmesas 1 2
+
+verconta 2
+
+alterarproduto 1 "Pizza Grande" 5500
+adicionarproduto 1 2
+
+verconta 2
+
+fecharconta 2
+
+deletarproduto 3
+deletarmesa 4

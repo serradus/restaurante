@@ -10,6 +10,7 @@
 #include "Mesa.hpp"
 #include "Produto.hpp"
 #include "Conta.hpp"
+#include "ContaRepository.hpp"
 
 class Restaurante {
 private:
@@ -23,7 +24,9 @@ private:
 
     std::vector<Conta> contas;
     int proximoIdConta;
-
+    
+    ContaRepository repositorioContas;
+    std::string caminhoHistorico;
 public:
     Restaurante();
 
@@ -59,6 +62,8 @@ public:
 
     const Conta* buscarContaPorId(int idConta) const;
     const std::vector<Conta>& getContas() const;
+
+    bool carregarContas();
 };
 
 #endif

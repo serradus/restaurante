@@ -1,97 +1,75 @@
 #include <iostream>
-#include <vector>
 
 #include "Restaurante.hpp"
-#include "MesaRepository.hpp"
-#include "ProdutoRepository.hpp"
 
 int main() {
     Restaurante restaurante;
 
-    MesaRepository mesaRepository;
-    ProdutoRepository produtoRepository;
+    restaurante.cadastrarMesa("Mesa 1");
+    restaurante.cadastrarProduto("Agua", 499);
 
-    // Cadastra mesas e produtos.
-    restaurante.cadastrarMesa("Mesa 10");
-    restaurante.cadastrarMesa("Mesa 20");
-    restaurante.cadastrarMesa("Mesa 30");
+    // Abre uma conta e adiciona um produto.
+    int idConta = restaurante.abrirConta(1);
 
-    restaurante.cadastrarProduto("Agua 500ml", 499);
-    restaurante.cadastrarProduto("Cafe", 350);
-    restaurante.cadastrarProduto("Suco", 600);
+    std::cout << "Conta aberta: " << idConta << "\n";
 
-    // Salva os dados.
-    bool mesasSalvas = mesaRepository.salvar(
-        restaurante.getMesas(), "dados/mesas.txt");
+    restaurante.adicionarProdutoNaConta(idConta, 1);
 
-    bool produtosSalvos = produtoRepository.salvar(
-        restaurante.getProdutos(), "dados/produtos.txt");
+    const Conta* conta =
+        restaurante.buscarContaPorId(idConta);
 
-    std::cout << "Mesas salvas: " << mesasSalvas << "\n";
-    std::cout << "Produtos salvos: " << produtosSalvos << "\n";
+    if (conta != NULL) {
+        std::cout << "Arquivo historico: "
+                  << conta->getDataHistorico() << "_"
+                  << conta->getNumeroHistorico() << ".txt\n";
 
-    // Simula o encerramento: cria outro Restaurante.
+        std::cout << "Total: "
+                  << conta->calcularTotal() << "\n";
+    }
+
+    // Simula uma nova execução do programa.
     Restaurante restauranteNovo;
+    restauranteNovo.cadastrarMesa("Mesa 1");
 
-    std::vector<Mesa> mesasCarregadas;
-    std::vector<Produto> produtosCarregados;
+    bool carregou = restauranteNovo.carregarContas();
 
-    bool mesasCarregadasComSucesso = mesaRepository.carregar(
-        mesasCarregadas, "dados/mesas.txt");
+    std::cout << "\nHistorico carregado: "
+              << carregou << "\n";
 
-    bool produtosCarregadosComSucesso = produtoRepository.carregar(
-        produtosCarregados, "dados/produtos.txt");
+    const Conta* contaRecuperada =
+        restauranteNovo.buscarContaPorId(idConta);
 
-    std::cout << "\nMesas carregadas: "
-              << mesasCarregadasComSucesso << "\n";
+    if (contaRecuperada != NULL) {
+        std::cout << "Conta recuperada: "
+                  << contaRecuperada->getId() << "\n";
 
-    std::cout << "Produtos carregados: "
-              << produtosCarregadosComSucesso << "\n";
+        std::cout << "Mesa associada: "
+                  << contaRecuperada->getIdMesa() << "\n";
 
-    if (mesasCarregadasComSucesso &&
-        produtosCarregadosComSucesso) {
+        std::cout << "Total recuperado: "
+                  << contaRecuperada->calcularTotal() << "\n";
 
-        restauranteNovo.restaurarMesas(mesasCarregadas);
-        restauranteNovo.restaurarProdutos(produtosCarregados);
+        std::cout << "Aberta: "
+                  << contaRecuperada->estaAberta() << "\n";
     }
 
-    // Confere as mesas.
-    std::cout << "\nMesas recuperadas:\n";
+    // Fecha a conta e verifica se o arquivo foi atualizado.
+    std::cout << "\nFechamento: "
+              << restauranteNovo.fecharConta(idConta) << "\n";
 
-    for (std::size_t i = 0;
-         i < restauranteNovo.getMesas().size(); ++i) {
+    // Abre outra conta para verificar a numeração.
+    int novaConta = restauranteNovo.abrirConta(1);
 
-        const Mesa& mesa = restauranteNovo.getMesas()[i];
+    std::cout << "Nova conta: " << novaConta << "\n";
 
-        std::cout << mesa.getId() << ": "
-                  << mesa.getNome() << "\n";
+    const Conta* nova =
+        restauranteNovo.buscarContaPorId(novaConta);
+
+    if (nova != NULL) {
+        std::cout << "Novo arquivo: "
+                  << nova->getDataHistorico() << "_"
+                  << nova->getNumeroHistorico() << ".txt\n";
     }
-
-    // Confere os produtos.
-    std::cout << "\nProdutos recuperados:\n";
-
-    std::vector<Produto> lista =
-        restauranteNovo.getProdutos();
-
-    for (std::size_t i = 0; i < lista.size(); ++i) {
-        std::cout << lista[i].getId() << ": "
-                  << lista[i].getNome() << " - "
-                  << lista[i].getPreco() << "\n";
-    }
-
-    // Confere se os próximos IDs foram preservados.
-    restauranteNovo.cadastrarMesa("Mesa 40");
-    restauranteNovo.cadastrarProduto("Refrigerante", 700);
-
-    std::cout << "\nNovos IDs:\n";
-    std::cout << "Mesa: "
-              << restauranteNovo.getMesas().back().getId()
-              << "\n";
-
-    lista = restauranteNovo.getProdutos();
-
-    std::cout << "Produto: "
-              << lista.back().getId() << "\n";
 
     return 0;
 }

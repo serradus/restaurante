@@ -13,6 +13,8 @@ private:
     std::vector<ItemConta> itens;
     bool aberta;
 
+    std::string dataHistorico;
+    int numeroHistorico;
 public:
     Conta(int id, int idMesa);
 
@@ -31,6 +33,12 @@ public:
     bool fecharConta();
 
     bool transferirParaMesa(int novoIdMesa);
+
+    std::string getDataHistorico() const;
+    int getNumeroHistorico() const;
+
+    void definirIdentificacaoHistorico(
+    const std::string& data, int numero);
 };
 
 #endif

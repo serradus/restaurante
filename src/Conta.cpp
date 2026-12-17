@@ -6,6 +6,7 @@ Conta::Conta(int id, int idMesa) {
     this->id = id;
     this->idMesa = idMesa;
     this->aberta = true;
+    this->numeroHistorico = 0;
 }
 
 int Conta::getId() const {
@@ -86,4 +87,19 @@ bool Conta::transferirParaMesa(int novoIdMesa) {
 
     idMesa = novoIdMesa;
     return true;
+}
+
+std::string Conta::getDataHistorico() const {
+    return dataHistorico;
+}
+
+int Conta::getNumeroHistorico() const {
+    return numeroHistorico;
+}
+
+void Conta::definirIdentificacaoHistorico(
+    const std::string& data, int numero) {
+
+    dataHistorico = data;
+    numeroHistorico = numero;
 }

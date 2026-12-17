@@ -2,7 +2,9 @@
 
 #include <algorithm>
 
-Restaurante::Restaurante() {
+Restaurante::Restaurante()
+    : caminhoHistorico("histórico") {
+
     proximoIdMesa = 1;
     proximoIdProduto = 1;
     proximoIdConta = 1;
@@ -207,7 +209,6 @@ std::vector<Produto> Restaurante::getProdutos() const {
 }
 
 int Restaurante::abrirConta(int idMesa) {
-    // Verifica se a mesa existe.
     bool mesaExiste = false;
 
     for (std::vector<Mesa>::const_iterator it = mesas.begin();
@@ -223,7 +224,6 @@ int Restaurante::abrirConta(int idMesa) {
         return -1;
     }
 
-    // Verifica se a mesa já possui uma conta aberta.
     for (std::vector<Conta>::const_iterator it = contas.begin();
          it != contas.end(); ++it) {
 
@@ -232,11 +232,18 @@ int Restaurante::abrirConta(int idMesa) {
         }
     }
 
-    contas.push_back(Conta(proximoIdConta, idMesa));
+    Conta novaConta(proximoIdConta, idMesa);
+
+    if (!repositorioContas.criar(
+            novaConta, caminhoHistorico)) {
+        return -1;
+    }
+
+    contas.push_back(novaConta);
 
     proximoIdConta++;
 
-    return proximoIdConta - 1;
+    return novaConta.getId();
 }
 
 bool Restaurante::transferirConta(
@@ -283,7 +290,20 @@ bool Restaurante::transferirConta(
         }
     }
 
-    return conta->transferirParaMesa(novoIdMesa);
+int mesaAntiga = conta->getIdMesa();
+
+if (!conta->transferirParaMesa(novoIdMesa)) {
+    return false;
+}
+
+if (!repositorioContas.atualizar(
+        *conta, caminhoHistorico)) {
+
+    conta->transferirParaMesa(mesaAntiga);
+    return false;
+}
+
+return true;
 }
 
 bool Restaurante::adicionarProdutoNaConta(
@@ -311,9 +331,22 @@ bool Restaurante::adicionarProdutoNaConta(
         return false;
     }
 
-    ItemConta item(it->second.getNome(), it->second.getPreco());
+ItemConta item(it->second.getNome(), it->second.getPreco());
 
-    return conta->adicionarItem(item);
+Conta contaAnterior = *conta;
+
+if (!conta->adicionarItem(item)) {
+    return false;
+}
+
+if (!repositorioContas.atualizar(
+        *conta, caminhoHistorico)) {
+
+    *conta = contaAnterior;
+    return false;
+}
+
+return true;
 }
 
 bool Restaurante::removerProdutoDaConta(
@@ -323,7 +356,20 @@ bool Restaurante::removerProdutoDaConta(
          it != contas.end(); ++it) {
 
         if (it->getId() == idConta) {
-            return it->removerItem(nome);
+            Conta contaAnterior = *it;
+
+            if (!it->removerItem(nome)) {
+                return false;
+            }
+
+            if (!repositorioContas.atualizar(
+                    *it, caminhoHistorico)) {
+
+                *it = contaAnterior;
+                return false;
+            }
+
+            return true;
         }
     }
 
@@ -335,7 +381,20 @@ bool Restaurante::fecharConta(int idConta) {
          it != contas.end(); ++it) {
 
         if (it->getId() == idConta) {
-            return it->fecharConta();
+            Conta contaAnterior = *it;
+
+            if (!it->fecharConta()) {
+                return false;
+            }
+
+            if (!repositorioContas.atualizar(
+                    *it, caminhoHistorico)) {
+
+                *it = contaAnterior;
+                return false;
+            }
+
+            return true;
         }
     }
 
@@ -394,4 +453,26 @@ void Restaurante::restaurarProdutos(
             proximoIdProduto = it->getId() + 1;
         }
     }
+}
+
+bool Restaurante::carregarContas() {
+    std::vector<Conta> carregadas;
+
+    if (!repositorioContas.carregarHistorico(
+            carregadas, caminhoHistorico)) {
+        return false;
+    }
+
+    contas = carregadas;
+    proximoIdConta = 1;
+
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() >= proximoIdConta) {
+            proximoIdConta = it->getId() + 1;
+        }
+    }
+
+    return true;
 }

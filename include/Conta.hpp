@@ -29,6 +29,8 @@ public:
 
     bool estaAberta() const;
     bool fecharConta();
+
+    bool transferirParaMesa(int novoIdMesa);
 };
 
 #endif

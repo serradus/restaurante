@@ -9,6 +9,7 @@
 
 #include "Mesa.hpp"
 #include "Produto.hpp"
+#include "Conta.hpp"
 
 class Restaurante {
 private:
@@ -19,6 +20,9 @@ private:
     std::vector<int> ordemProdutos;
     std::set<std::string> nomesProdutos;
     int proximoIdProduto;
+
+    std::vector<Conta> contas;
+    int proximoIdConta;
 
 public:
     Restaurante();
@@ -38,9 +42,18 @@ public:
     bool excluirProduto(int id);
     bool trocarPosicoesProdutos(std::size_t posicao1,
                                 std::size_t posicao2);
-
     const Produto* buscarProdutoPorId(int id) const;
     std::vector<Produto> getProdutos() const;
+
+    // Gerenciamento de contas
+    int abrirConta(int idMesa);
+    bool transferirConta(int idConta, int novoIdMesa);
+    bool adicionarProdutoNaConta(int idConta, int idProduto);
+    bool removerProdutoDaConta(int idConta, const std::string& nome);
+    bool fecharConta(int idConta);
+
+    const Conta* buscarContaPorId(int idConta) const;
+    const std::vector<Conta>& getContas() const;
 };
 
 #endif

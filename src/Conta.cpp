@@ -79,3 +79,11 @@ bool Conta::fecharConta() {
     return true;
 }
 
+bool Conta::transferirParaMesa(int novoIdMesa) {
+    if (!aberta || novoIdMesa == idMesa) {
+        return false;
+    }
+
+    idMesa = novoIdMesa;
+    return true;
+}

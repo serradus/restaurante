@@ -5,6 +5,7 @@
 Restaurante::Restaurante() {
     proximoIdMesa = 1;
     proximoIdProduto = 1;
+    proximoIdConta = 1;
 }
 
 bool Restaurante::cadastrarMesa(const std::string& nome) {
@@ -56,6 +57,15 @@ bool Restaurante::alterarNomeMesa(
 }
 
 bool Restaurante::excluirMesa(int id) {
+    // Não permite excluir uma mesa que possui conta aberta.
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == id) {
+            return false;
+        }
+    }
+
     for (std::vector<Mesa>::iterator it = mesas.begin();
          it != mesas.end(); ++it) {
 
@@ -67,7 +77,6 @@ bool Restaurante::excluirMesa(int id) {
 
     return false;
 }
-
 bool Restaurante::trocarPosicoesMesas(
     std::size_t posicao1, std::size_t posicao2) {
 
@@ -195,4 +204,156 @@ std::vector<Produto> Restaurante::getProdutos() const {
     }
 
     return lista;
+}
+
+int Restaurante::abrirConta(int idMesa) {
+    // Verifica se a mesa existe.
+    bool mesaExiste = false;
+
+    for (std::vector<Mesa>::const_iterator it = mesas.begin();
+         it != mesas.end(); ++it) {
+
+        if (it->getId() == idMesa) {
+            mesaExiste = true;
+            break;
+        }
+    }
+
+    if (!mesaExiste) {
+        return -1;
+    }
+
+    // Verifica se a mesa já possui uma conta aberta.
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() && it->getIdMesa() == idMesa) {
+            return -1;
+        }
+    }
+
+    contas.push_back(Conta(proximoIdConta, idMesa));
+
+    proximoIdConta++;
+
+    return proximoIdConta - 1;
+}
+
+bool Restaurante::transferirConta(
+    int idConta, int novoIdMesa) {
+
+    Conta* conta = NULL;
+
+    for (std::vector<Conta>::iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() == idConta) {
+            conta = &(*it);
+            break;
+        }
+    }
+
+    if (conta == NULL || !conta->estaAberta()) {
+        return false;
+    }
+
+    // Verifica se a mesa de destino existe.
+    bool mesaExiste = false;
+
+    for (std::vector<Mesa>::const_iterator it = mesas.begin();
+         it != mesas.end(); ++it) {
+
+        if (it->getId() == novoIdMesa) {
+            mesaExiste = true;
+            break;
+        }
+    }
+
+    if (!mesaExiste || novoIdMesa == conta->getIdMesa()) {
+        return false;
+    }
+
+    // Verifica se a mesa de destino está livre.
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->estaAberta() &&
+            it->getIdMesa() == novoIdMesa) {
+            return false;
+        }
+    }
+
+    return conta->transferirParaMesa(novoIdMesa);
+}
+
+bool Restaurante::adicionarProdutoNaConta(
+    int idConta, int idProduto) {
+
+    Conta* conta = NULL;
+
+    for (std::vector<Conta>::iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() == idConta) {
+            conta = &(*it);
+            break;
+        }
+    }
+
+    if (conta == NULL || !conta->estaAberta()) {
+        return false;
+    }
+
+    std::map<int, Produto>::const_iterator it =
+        produtos.find(idProduto);
+
+    if (it == produtos.end()) {
+        return false;
+    }
+
+    ItemConta item(it->second.getNome(), it->second.getPreco());
+
+    return conta->adicionarItem(item);
+}
+
+bool Restaurante::removerProdutoDaConta(
+    int idConta, const std::string& nome) {
+
+    for (std::vector<Conta>::iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() == idConta) {
+            return it->removerItem(nome);
+        }
+    }
+
+    return false;
+}
+
+bool Restaurante::fecharConta(int idConta) {
+    for (std::vector<Conta>::iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() == idConta) {
+            return it->fecharConta();
+        }
+    }
+
+    return false;
+}
+
+const Conta* Restaurante::buscarContaPorId(int idConta) const {
+    for (std::vector<Conta>::const_iterator it = contas.begin();
+         it != contas.end(); ++it) {
+
+        if (it->getId() == idConta) {
+            return &(*it);
+        }
+    }
+
+    return NULL;
+}
+
+const std::vector<Conta>& Restaurante::getContas() const {
+    return contas;
 }

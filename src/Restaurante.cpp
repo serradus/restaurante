@@ -357,3 +357,41 @@ const Conta* Restaurante::buscarContaPorId(int idConta) const {
 const std::vector<Conta>& Restaurante::getContas() const {
     return contas;
 }
+
+void Restaurante::restaurarMesas(
+    const std::vector<Mesa>& mesasCarregadas) {
+
+    mesas = mesasCarregadas;
+    proximoIdMesa = 1;
+
+    for (std::vector<Mesa>::const_iterator it = mesas.begin();
+         it != mesas.end(); ++it) {
+
+        if (it->getId() >= proximoIdMesa) {
+            proximoIdMesa = it->getId() + 1;
+        }
+    }
+}
+
+void Restaurante::restaurarProdutos(
+    const std::vector<Produto>& produtosCarregados) {
+
+    produtos.clear();
+    ordemProdutos.clear();
+    nomesProdutos.clear();
+
+    proximoIdProduto = 1;
+
+    for (std::vector<Produto>::const_iterator it =
+             produtosCarregados.begin();
+         it != produtosCarregados.end(); ++it) {
+
+        produtos.insert(std::make_pair(it->getId(), *it));
+        ordemProdutos.push_back(it->getId());
+        nomesProdutos.insert(it->getNome());
+
+        if (it->getId() >= proximoIdProduto) {
+            proximoIdProduto = it->getId() + 1;
+        }
+    }
+}

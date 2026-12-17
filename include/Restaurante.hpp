@@ -35,6 +35,11 @@ public:
                              std::size_t posicao2);
     const std::vector<Mesa>& getMesas() const;
 
+    void restaurarMesas(const std::vector<Mesa>& mesasCarregadas);
+
+    void restaurarProdutos(
+    const std::vector<Produto>& produtosCarregados);
+    
     // Gerenciamento de produtos
     bool cadastrarProduto(const std::string& nome, int preco);
     bool alterarProduto(int id, const std::string& novoNome,

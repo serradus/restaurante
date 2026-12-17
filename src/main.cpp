@@ -1,82 +1,97 @@
 #include <iostream>
+#include <vector>
 
 #include "Restaurante.hpp"
+#include "MesaRepository.hpp"
+#include "ProdutoRepository.hpp"
 
 int main() {
     Restaurante restaurante;
 
-    // Cadastra mesas.
-    restaurante.cadastrarMesa("Mesa 1");
-    restaurante.cadastrarMesa("Mesa 2");
-    restaurante.cadastrarMesa("Mesa 3");
+    MesaRepository mesaRepository;
+    ProdutoRepository produtoRepository;
 
-    // Cadastra produtos.
-    restaurante.cadastrarProduto("Agua", 500);
+    // Cadastra mesas e produtos.
+    restaurante.cadastrarMesa("Mesa 10");
+    restaurante.cadastrarMesa("Mesa 20");
+    restaurante.cadastrarMesa("Mesa 30");
+
+    restaurante.cadastrarProduto("Agua 500ml", 499);
     restaurante.cadastrarProduto("Cafe", 350);
+    restaurante.cadastrarProduto("Suco", 600);
 
-    // Abre uma conta para a mesa 1.
-    int conta1 = restaurante.abrirConta(1);
+    // Salva os dados.
+    bool mesasSalvas = mesaRepository.salvar(
+        restaurante.getMesas(), "dados/mesas.txt");
 
-    std::cout << "Conta aberta: " << conta1 << "\n";
+    bool produtosSalvos = produtoRepository.salvar(
+        restaurante.getProdutos(), "dados/produtos.txt");
 
-    // Tenta abrir outra conta na mesma mesa.
-    std::cout << "Outra conta na mesa ocupada: "
-              << restaurante.abrirConta(1) << "\n";
+    std::cout << "Mesas salvas: " << mesasSalvas << "\n";
+    std::cout << "Produtos salvos: " << produtosSalvos << "\n";
 
-    // Adiciona produtos.
-    std::cout << "Adicionar agua: "
-              << restaurante.adicionarProdutoNaConta(conta1, 1) << "\n";
+    // Simula o encerramento: cria outro Restaurante.
+    Restaurante restauranteNovo;
 
-    std::cout << "Adicionar cafe: "
-              << restaurante.adicionarProdutoNaConta(conta1, 2) << "\n";
+    std::vector<Mesa> mesasCarregadas;
+    std::vector<Produto> produtosCarregados;
 
-    // Verifica o total.
-    const Conta* conta = restaurante.buscarContaPorId(conta1);
+    bool mesasCarregadasComSucesso = mesaRepository.carregar(
+        mesasCarregadas, "dados/mesas.txt");
 
-    if (conta != NULL) {
-        std::cout << "Total: " << conta->calcularTotal() << "\n";
+    bool produtosCarregadosComSucesso = produtoRepository.carregar(
+        produtosCarregados, "dados/produtos.txt");
+
+    std::cout << "\nMesas carregadas: "
+              << mesasCarregadasComSucesso << "\n";
+
+    std::cout << "Produtos carregados: "
+              << produtosCarregadosComSucesso << "\n";
+
+    if (mesasCarregadasComSucesso &&
+        produtosCarregadosComSucesso) {
+
+        restauranteNovo.restaurarMesas(mesasCarregadas);
+        restauranteNovo.restaurarProdutos(produtosCarregados);
     }
 
-    // Altera o preço do produto no cadastro.
-    restaurante.alterarProduto(1, "Agua", 700);
+    // Confere as mesas.
+    std::cout << "\nMesas recuperadas:\n";
 
-    // O preço antigo deve continuar na conta.
-    if (conta != NULL) {
-        std::cout << "Total apos alterar o cadastro: "
-                  << conta->calcularTotal() << "\n";
+    for (std::size_t i = 0;
+         i < restauranteNovo.getMesas().size(); ++i) {
+
+        const Mesa& mesa = restauranteNovo.getMesas()[i];
+
+        std::cout << mesa.getId() << ": "
+                  << mesa.getNome() << "\n";
     }
 
-    // Tenta excluir uma mesa ocupada.
-    std::cout << "Excluir mesa ocupada: "
-              << restaurante.excluirMesa(1) << "\n";
+    // Confere os produtos.
+    std::cout << "\nProdutos recuperados:\n";
 
-    // Transfere a conta para a mesa 2.
-    std::cout << "Transferir para mesa 2: "
-              << restaurante.transferirConta(conta1, 2) << "\n";
+    std::vector<Produto> lista =
+        restauranteNovo.getProdutos();
 
-    // A mesa 1 agora está livre.
-    std::cout << "Excluir mesa 1: "
-              << restaurante.excluirMesa(1) << "\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        std::cout << lista[i].getId() << ": "
+                  << lista[i].getNome() << " - "
+                  << lista[i].getPreco() << "\n";
+    }
 
-    // A mesa 2 está ocupada.
-    std::cout << "Abrir conta na mesa 2: "
-              << restaurante.abrirConta(2) << "\n";
+    // Confere se os próximos IDs foram preservados.
+    restauranteNovo.cadastrarMesa("Mesa 40");
+    restauranteNovo.cadastrarProduto("Refrigerante", 700);
 
-    // Remove um produto da conta.
-    std::cout << "Remover agua: "
-              << restaurante.removerProdutoDaConta(conta1, "Agua") << "\n";
+    std::cout << "\nNovos IDs:\n";
+    std::cout << "Mesa: "
+              << restauranteNovo.getMesas().back().getId()
+              << "\n";
 
-    // Fecha a conta.
-    std::cout << "Fechar conta: "
-              << restaurante.fecharConta(conta1) << "\n";
+    lista = restauranteNovo.getProdutos();
 
-    // Não permite modificar uma conta fechada.
-    std::cout << "Adicionar cafe na conta fechada: "
-              << restaurante.adicionarProdutoNaConta(conta1, 2) << "\n";
-
-    // A mesa 2 agora está livre.
-    std::cout << "Abrir nova conta na mesa 2: "
-              << restaurante.abrirConta(2) << "\n";
+    std::cout << "Produto: "
+              << lista.back().getId() << "\n";
 
     return 0;
 }
